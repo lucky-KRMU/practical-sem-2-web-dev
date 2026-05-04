@@ -1,7 +1,4 @@
 import { useEffect, useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
 import './App.css'
 
 function App() {
@@ -9,10 +6,7 @@ function App() {
   const [currentPage, setCurrentPage] = useState(0);
   const ItemsPerPage = 4;
 
-  let currIndex = 0;
-
   useEffect(() => {
-
     const fetchData = async () => {
       let response = await fetch("https://dummyjson.com/products");
       let data = await response.json();
@@ -21,45 +15,46 @@ function App() {
     }
 
     fetchData();
-
-
   }, [])
-  const startIndex = currentPage * ItemsPerPage;
-  const selectedProducts = dataToShow.slice(startIndex, startIndex + ItemsPerPage)
 
+  const startIndex = currentPage * ItemsPerPage;
+  const selectedProducts = dataToShow.slice(startIndex, startIndex + ItemsPerPage);
 
   const nextPage = () => {
     if (startIndex + ItemsPerPage < dataToShow.length) {
-      setCurrentPage(prev => prev + 1)
+      setCurrentPage(prev => prev + 1);
     }
   }
-  const preBtn = () =>{
-    if(index-ItemsPerPage>=0){
-      setCurrentPage(currentPage - ItemsPerPage)
-    }
-  }
-  return (
-    <>
-      <section>
-        {
-          selectedProducts.map((e, key) => {
-            return (
-              <>
-                <div key={e.id} className="imgCard">
-                  <img src={e.thumbnail} width="100px" />
-                </div>
-              </>
-            );
-          })
-        }
 
+  const preBtn = () => {
+    if (currentPage > 0) {
+      setCurrentPage(prev => prev - 1);
+    }
+  }
+
+  return (
+    <div id='main'>
+      <section>
+        {selectedProducts.map((e) => (
+          <div key={e.id} className="imgCard">
+            <img src={e.thumbnail} width="100px" alt={e.title} />
+          </div>
+        ))}
       </section>
 
-      <button>Previous</button>
-      <button onClick={nextPage}>Next</button>
-
-    </>
+      <div>
+        <button onClick={preBtn} disabled={currentPage === 0}>
+          Previous
+        </button>
+        <button 
+          onClick={nextPage} 
+          disabled={startIndex + ItemsPerPage >= dataToShow.length}
+        >
+          Next
+        </button>
+      </div>
+    </div>
   )
 }
 
-export default App
+export default App;
